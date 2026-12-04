@@ -90,3 +90,20 @@ describe('NameFormat paths', () => {
     });
   }
 });
+
+describe('NameFormat names carrying comments', () => {
+  it('accepts a kebab name followed by a comment', () => {
+    const text = '---\nname: code-review # invocation name\ndescription: Review code\n---\n# Doors\nShut gate';
+    const doc = new Markdown('SKILL.md', text).document();
+    assert.strictEqual(
+      new NameFormat().violations(doc).length, 0, 'a comment after the name must not break kebab-case'
+    );
+  });
+  it('accepts a quoted kebab name followed by a comment', () => {
+    const text = '---\nname: "code-review" # invocation\ndescription: Review code\n---\n# Doors\nShut gate';
+    const doc = new Markdown('SKILL.md', text).document();
+    assert.strictEqual(
+      new NameFormat().violations(doc).length, 0, 'a comment after a quoted name must not break kebab-case'
+    );
+  });
+});

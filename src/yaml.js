@@ -13,9 +13,10 @@
  * the value, and the absolute line the key sits on. Decodes a quoted
  * string value into the scalar it spells: a single-quoted value doubles
  * its inner quotes, a double-quoted one carries YAML escapes. Strips a
- * trailing comment from the value first: a hash preceded by whitespace
- * and sitting outside quotes ends the value, while a hash inside quotes
- * or glued to a plain scalar stays. Folds a block scalar value ("|" or
+ * trailing comment from the value first: a hash preceded by whitespace,
+ * or one opening the value itself, ends the value when sitting outside
+ * quotes, while a hash inside quotes or glued to a plain scalar stays.
+ * Folds a block scalar value ("|" or
  * ">") from its indented continuation lines into one value. Nested
  * mappings, blank lines, and comments hold no keys and yield nothing.
  */
@@ -43,7 +44,7 @@ class Yaml {
   static strip(value) {
     const quoted = value.match(/^(?:"(?:\\.|[^"\\])*"|'(?:''|[^'])*')/u);
     const from = quoted ? quoted[0].length : 0;
-    const tail = value.slice(from).match(/\s#/u);
+    const tail = value.slice(from).match(/^#|\s#/u);
     return tail ? value.slice(0, from + tail.index).trim() : value;
   }
   static scalar(value) {

@@ -134,3 +134,20 @@ describe('Yaml trailing comments', () => {
     );
   });
 });
+
+describe('Yaml comment-only values', () => {
+  it('yields no value when the value is only a comment', () => {
+    const pairs = new Yaml('description: # note', 2).pairs();
+    const bare = new Yaml('description:', 2).pairs()[0].value;
+    assert.strictEqual(pairs[0].value, '', 'a comment-only value must not carry the comment text');
+    assert.strictEqual(
+      pairs[0].value, bare, 'a comment-only value must read like an empty value'
+    );
+  });
+  it('keeps a hash that opens a quoted value', () => {
+    const pairs = new Yaml('name: "# cool"', 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, '# cool', 'a hash opening a quoted value must stay part of the value'
+    );
+  });
+});

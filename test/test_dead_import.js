@@ -78,7 +78,7 @@ describe('DeadImport inline code', () => {
       const doc = document(temp(), `# Gates\n${body}`);
       assert.deepStrictEqual(
         new DeadImport().violations(doc).map((bad) => bad.text()),
-        [`${doc.uri()}:2:${body.indexOf('@missing.md') + 1} error [dead-import]: @-import target not found: missing.md`]
+        [`${doc.uri()}:2:${body.indexOf('@missing.md') + 1} error [dead-import]: @-import target is not a file: missing.md`]
       );
     });
   });
@@ -115,8 +115,8 @@ describe('DeadImport token boundaries', () => {
       assert.deepStrictEqual(
         new DeadImport().violations(doc).map((bad) => bad.text()),
         [
-          `${path.join(dir, 'CLAUDE.md')}:2:6 error [dead-import]: @-import target not found: Design Docs/guide.md`,
-          `${path.join(dir, 'CLAUDE.md')}:2:${line.indexOf('@Other') + 1} error [dead-import]: @-import target not found: Other Docs/missing.md`
+          `${path.join(dir, 'CLAUDE.md')}:2:6 error [dead-import]: @-import target is not a file: Design Docs/guide.md`,
+          `${path.join(dir, 'CLAUDE.md')}:2:${line.indexOf('@Other') + 1} error [dead-import]: @-import target is not a file: Other Docs/missing.md`
         ]
       );
     } finally {
@@ -183,7 +183,7 @@ describe('DeadImport headings', () => {
       const doc = document(dir, `Intro.\n\n${'#'.repeat(level)} Load @absent.md.\n`);
       assert.deepStrictEqual(
         new DeadImport().violations(doc).map((bad) => bad.text()),
-        [`${path.join(dir, 'CLAUDE.md')}:3:${level + 7} error [dead-import]: @-import target not found: absent.md`]
+        [`${path.join(dir, 'CLAUDE.md')}:3:${level + 7} error [dead-import]: @-import target is not a file: absent.md`]
       );
     });
   });
@@ -193,8 +193,8 @@ describe('DeadImport headings', () => {
     assert.deepStrictEqual(
       new DeadImport().violations(doc).map((bad) => bad.text()),
       [
-        `${path.join(dir, 'CLAUDE.md')}:1:8 error [dead-import]: @-import target not found: first.md`,
-        `${path.join(dir, 'CLAUDE.md')}:1:18 error [dead-import]: @-import target not found: second.md`
+        `${path.join(dir, 'CLAUDE.md')}:1:8 error [dead-import]: @-import target is not a file: first.md`,
+        `${path.join(dir, 'CLAUDE.md')}:1:18 error [dead-import]: @-import target is not a file: second.md`
       ]
     );
   });
@@ -215,5 +215,56 @@ describe('DeadImport headings', () => {
     const dir = temp();
     const doc = document(dir, '# Gates\n## Rules\n');
     assert.deepStrictEqual(new DeadImport().violations(doc), []);
+  });
+});
+
+describe('DeadImport non-file targets', () => {
+  it('flags a directory import at its source position', () => {
+    const dir = temp();
+    try {
+      fs.mkdirSync(path.join(dir, 'parts'));
+      const doc = document(dir, '# Gates\nLoad @parts.');
+      assert.deepStrictEqual(
+        new DeadImport().violations(doc).map((bad) => bad.text()),
+        [`${path.join(dir, 'CLAUDE.md')}:2:6 error [dead-import]: @-import target is not a file: parts`]
+      );
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+  it('accepts a regular file in place of that directory', () => {
+    const dir = temp();
+    try {
+      write(dir, 'parts', 'Sharpen knife.');
+      const doc = document(dir, '# Gates\nLoad @parts.');
+      assert.deepStrictEqual(new DeadImport().violations(doc), []);
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+  it('accepts a symlink that points at a regular file', () => {
+    const dir = temp();
+    try {
+      write(dir, 'real.md', 'Sharpen knife.');
+      fs.symlinkSync('real.md', path.join(dir, 'link.md'));
+      const doc = document(dir, '# Gates\nLoad @link.md.');
+      assert.deepStrictEqual(new DeadImport().violations(doc), []);
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+  it('flags a symlink that points at a directory', () => {
+    const dir = temp();
+    try {
+      fs.mkdirSync(path.join(dir, 'parts'));
+      fs.symlinkSync('parts', path.join(dir, 'alias'));
+      const doc = document(dir, '# Gates\nLoad @alias.');
+      assert.deepStrictEqual(
+        new DeadImport().violations(doc).map((bad) => bad.text()),
+        [`${path.join(dir, 'CLAUDE.md')}:2:6 error [dead-import]: @-import target is not a file: alias`]
+      );
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
   });
 });

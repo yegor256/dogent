@@ -28,6 +28,14 @@ const imports = (line) => {
   return found;
 };
 
+const isFile = (target) => {
+  try {
+    return fs.statSync(target).isFile();
+  } catch {
+    return false;
+  }
+};
+
 const targets = (file) => {
   const base = path.dirname(file);
   try {
@@ -40,7 +48,7 @@ const targets = (file) => {
         frontmatter: () => [],
         prose: (line) => imports(line).map((item) => path.resolve(base, item.file))
       })
-      .filter((target) => fs.existsSync(target));
+      .filter((target) => isFile(target));
   } catch {
     return [];
   }
@@ -49,10 +57,11 @@ const targets = (file) => {
 /**
  * DeadImport.
  *
- * Flags `@path/to/file` imports that point to no file on disk, and
- * walks the chain of imports that do resolve: a chain that loops back
- * on itself, or that nests deeper than five levels, fails with a clear
- * violation rather than looping or loading forever in the host tool.
+ * Flags `@path/to/file` imports that are missing or are not regular
+ * files, and walks the chain of imports that do resolve: a chain that
+ * loops back on itself, or that nests deeper than five levels, fails
+ * with a clear violation rather than looping or loading forever in the
+ * host tool.
  */
 class DeadImport {
   constructor() {
@@ -79,11 +88,11 @@ class DeadImport {
   }
   missing(uri, links) {
     return links
-      .filter((link) => !fs.existsSync(link.target))
+      .filter((link) => !isFile(link.target))
       .map((link) => new Violation(
         this.id,
         'error',
-        `@-import target not found: ${link.file}`,
+        `@-import target is not a file: ${link.file}`,
         new Region(uri, link.row, link.column)
       ));
   }
@@ -91,7 +100,7 @@ class DeadImport {
     const root = path.resolve(uri);
     const found = [];
     links
-      .filter((link) => fs.existsSync(link.target))
+      .filter((link) => isFile(link.target))
       .forEach((link) => {
         const flags = {cycle: false, deep: false};
         this.explore([root, link.target], 1, flags);

@@ -9,6 +9,9 @@ const Violation = require('../violation');
 const Region = require('../region');
 
 const normalize = (text) => {
+  if (text.includes('`')) {
+    return text.trim();
+  }
   const clean = text
     .toLowerCase()
     .replace(/[^a-z0-9\s]/gu, '')
@@ -22,8 +25,9 @@ const normalize = (text) => {
  * Unique.
  *
  * Flags any instruction that repeats another instruction in the file.
- * It normalizes each prose line, then remembers the first line where
- * each normal form appeared, so a later twin earns one violation.
+ * A line with inline code is compared exactly, so flag case and
+ * punctuation stay significant. Other prose is normalized. The first
+ * line of each form is remembered, and a later twin earns one violation.
  */
 class Unique {
   constructor() {

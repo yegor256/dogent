@@ -26,4 +26,28 @@ describe('Unique', () => {
       'distinct instructions must pass'
     );
   });
+  it('accepts shell flags that differ only by case', () => {
+    const doc = new Markdown('CLAUDE.md', '# Commands\nRun `ls -l`.\nRun `ls -L`.').document();
+    assert.strictEqual(
+      new Unique().violations(doc).length,
+      0,
+      'ls -l and ls -L must stay distinct instructions'
+    );
+  });
+  it('accepts backtick paths that differ by a hyphen', () => {
+    const doc = new Markdown('x.md', '# Paths\nRead `a-b`.\nRead `ab`.').document();
+    assert.strictEqual(
+      new Unique().violations(doc).length,
+      0,
+      'punctuation inside backticks must stay significant'
+    );
+  });
+  it('flags a repeated lowercase shell flag', () => {
+    const doc = new Markdown('CLAUDE.md', '# Commands\nRun `ls -l`.\nRun `ls -l`.').document();
+    assert.strictEqual(
+      new Unique().violations(doc).length,
+      1,
+      'an identical backtick command must be flagged once'
+    );
+  });
 });

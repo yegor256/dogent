@@ -30,7 +30,8 @@ const caveats = () => [
 const shape = (uri) => [
   'Reply with one JSON object and nothing else, shaped as {"results":[ ... ]}.',
   'Each JSON object item is a SARIF result with keys ruleId, level "warning", message.text, confidence, and locations.',
-  'Set ruleId to "inconsistency" and startLine to one of the two clashing line numbers.',
+  'Set ruleId to "inconsistency" and startLine to the earlier of the two clashing line numbers.',
+  'Always anchor the same contradiction to its earlier line, even when either line could describe it.',
   `The locations[0].physicalLocation must carry artifactLocation.uri "${uri}" and region.startColumn 1.`,
   'In message.text, explain in a sentence or two how the lines clash, naming the other line number.',
   'Quote the clashing words verbatim, never echoing either line entirely.'

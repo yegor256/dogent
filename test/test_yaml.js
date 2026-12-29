@@ -85,3 +85,18 @@ describe('Yaml quoted values', () => {
     );
   });
 });
+
+describe('Yaml quoted keys', () => {
+  it('reads a double-quoted key without its quotes', () => {
+    const pairs = new Yaml('"name": shut-gate', 2).pairs();
+    assert.strictEqual(pairs[0].key, 'name', 'a double-quoted key must yield its decoded key');
+  });
+  it('reads a single-quoted key without its quotes', () => {
+    const pairs = new Yaml("'name': shut-gate", 2).pairs();
+    assert.strictEqual(pairs[0].key, 'name', 'a single-quoted key must yield its decoded key');
+  });
+  it('keeps a plain key unchanged', () => {
+    const pairs = new Yaml('name: shut-gate', 2).pairs();
+    assert.strictEqual(pairs[0].key, 'name', 'a plain key must stay as written');
+  });
+});

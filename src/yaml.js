@@ -33,7 +33,7 @@ class Yaml {
     const colon = lines[index].indexOf(':');
     const value = lines[index].slice(colon + 1).trim();
     return {
-      key: lines[index].slice(0, colon).trim(),
+      key: Yaml.scalar(lines[index].slice(0, colon).trim()),
       value: /^[|>][+-]?\d*$/u.test(value) ? Yaml.fold(lines, index) : Yaml.scalar(value),
       row: this.base + index
     };

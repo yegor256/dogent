@@ -43,3 +43,21 @@ describe('DescriptionLength', () => {
     );
   });
 });
+
+describe('DescriptionLength Unicode boundary', () => {
+  it('accepts exactly 1024 code points including a supplementary letter', () => {
+    const doc = new Markdown('skills/g/SKILL.md', `---\nname: g\ndescription: ${'a'.repeat(1023)}𐐀\n---`).document();
+    assert.deepStrictEqual(new DescriptionLength().violations(doc), []);
+  });
+  it('reports the code-point count beyond the limit', () => {
+    const doc = new Markdown('skills/g/SKILL.md', `---\nname: g\ndescription: ${'a'.repeat(1024)}𐐀\n---`).document();
+    assert.deepStrictEqual(
+      new DescriptionLength().violations(doc).map((bad) => bad.text()),
+      ['skills/g/SKILL.md:3:1 warning [description-length]: description is 1025 chars, keep it under 1024']
+    );
+  });
+  it('accepts the exact ASCII boundary', () => {
+    const doc = new Markdown('skills/g/SKILL.md', `---\nname: g\ndescription: ${'a'.repeat(1024)}\n---`).document();
+    assert.deepStrictEqual(new DescriptionLength().violations(doc), []);
+  });
+});

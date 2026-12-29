@@ -29,6 +29,14 @@ describe('Frontmatter', () => {
       rule().violations(doc).length, 0, 'a skill with name and description must pass'
     );
   });
+  it('accepts single- and double-quoted required keys', () => {
+    const text = '---\n"name": demo\n\'description\': Use when reviewing a document\n---';
+    assert.deepStrictEqual(
+      rule().violations(new Markdown('SKILL.md', text).document()),
+      [],
+      'quoted keys must not be reported as missing or forbidden'
+    );
+  });
   it('flags a skill that drops a required key', () => {
     const text = '---\nname: shut-gate\n---\n# Doors\nShut gate';
     const doc = new Markdown('SKILL.md', text).document();

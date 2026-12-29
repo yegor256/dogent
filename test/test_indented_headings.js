@@ -18,7 +18,10 @@ const Emoji = require('../src/rules/emoji');
 const doc = (text, uri = 'x.md') => new Markdown(uri, text).document();
 const headers = (document) => document.walk({
   header: (text, row, depth) => [{text, row, depth}],
-  prose: () => [], snippet: () => [], bullets: () => [], frontmatter: () => []
+  prose: () => [],
+  snippet: () => [],
+  bullets: () => [],
+  frontmatter: () => []
 });
 
 describe('Indented headings', () => {
@@ -26,49 +29,68 @@ describe('Indented headings', () => {
     const lines = ['# One', ' ## Two', '  ### Three', '   #### Four'];
     assert.deepStrictEqual(
       headers(doc(lines.join('\n'))),
-      lines.map((text, index) => ({text, row: index + 1, depth: index + 1}))
+      lines.map((text, index) => ({text, row: index + 1, depth: index + 1})),
+      'an indented heading lost its text, row or depth'
     );
   });
   it('does not classify four spaces, a leading tab, or fenced examples as headings', () => {
     assert.deepStrictEqual(
-      headers(doc('    ## Four\n\t## Tab\n```md\n ## Fenced\n```')), []
+      headers(doc('    ## Four\n\t## Tab\n```md\n ## Fenced\n```')),
+      [],
+      'an indented code line or fenced example was classified as a heading'
     );
   });
   it('finds a duplicate at the original source row', () => {
     assert.deepStrictEqual(
       new DuplicateSection().violations(doc('## Rules\nRun tests.\n\n ## Rules\nCheck logs.')).map((bad) => bad.text()),
-      ['x.md:4:1 warning [duplicate-section]: duplicate section "Rules", give each section a distinct name']
+      ['x.md:4:1 warning [duplicate-section]: duplicate section "Rules", give each section a distinct name'],
+      'the duplicate section was missed or reported at the wrong row'
     );
   });
   it('does not count indentation or the hash marker as a heading word', () => {
-    assert.deepStrictEqual(new ShortSections().violations(doc('   ## One two three')), []);
+    assert.deepStrictEqual(
+      new ShortSections().violations(doc('   ## One two three')),
+      [],
+      'the indentation or heading marker counted as a word'
+    );
   });
 });
 
 describe('Indented heading rules', () => {
   it('recognizes an indented example section', () => {
-    assert.deepStrictEqual(new Example().violations(doc(' ## Example\nDo it.', 'SKILL.md')), []);
+    assert.deepStrictEqual(
+      new Example().violations(doc(' ## Example\nDo it.', 'SKILL.md')),
+      [],
+      'the indented example section was not recognized'
+    );
   });
   it('recognizes an indented output-format section', () => {
     assert.deepStrictEqual(
-      new Format().violations(doc('Generate a report.\n  ## Output Format\nJSON.', 'SKILL.md')), []
+      new Format().violations(doc('Generate a report.\n  ## Output Format\nJSON.', 'SKILL.md')),
+      [],
+      'the indented output-format section was not recognized'
     );
   });
   it('reports a buried indented critical section with the correct title', () => {
     const text = 'First.\nSecond.\n  ## Safety\nFourth.\nFifth.';
     assert.deepStrictEqual(
       new Placement().violations(doc(text)).map((bad) => bad.text()),
-      ['x.md:3:1 warning [placement]: critical section "Safety" is buried, move it to the top or bottom']
+      ['x.md:3:1 warning [placement]: critical section "Safety" is buried, move it to the top or bottom'],
+      'the buried Safety section was missed or described incorrectly'
     );
   });
   it('keeps indentation in the raw width and decorative glyph column', () => {
     const line = '  ## 🔧';
     const document = doc(line);
     assert.deepStrictEqual(
-      new LineLength(5).violations(document).map((bad) => bad.spot.column()), [6]
+      new LineLength(5).violations(document).map((bad) => bad.spot.column()),
+      [6],
+      'the heading lost its indentation when computing line width'
     );
     assert.deepStrictEqual(
-      new Emoji().violations(document).map((bad) => bad.spot.column()), [line.indexOf('🔧') + 1]
+      new Emoji().violations(document).map((bad) => bad.spot.column()),
+      [line.indexOf('🔧') + 1],
+      'the decorative glyph was reported at the wrong column'
     );
   });
 });

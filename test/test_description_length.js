@@ -47,17 +47,22 @@ describe('DescriptionLength', () => {
 describe('DescriptionLength Unicode boundary', () => {
   it('accepts exactly 1024 code points including a supplementary letter', () => {
     const doc = new Markdown('skills/g/SKILL.md', `---\nname: g\ndescription: ${'a'.repeat(1023)}𐐀\n---`).document();
-    assert.deepStrictEqual(new DescriptionLength().violations(doc), []);
+    assert.deepStrictEqual(
+      new DescriptionLength().violations(doc), [], 'exactly 1024 code points must pass'
+    );
   });
   it('reports the code-point count beyond the limit', () => {
     const doc = new Markdown('skills/g/SKILL.md', `---\nname: g\ndescription: ${'a'.repeat(1024)}𐐀\n---`).document();
     assert.deepStrictEqual(
       new DescriptionLength().violations(doc).map((bad) => bad.text()),
-      ['skills/g/SKILL.md:3:1 warning [description-length]: description is 1025 chars, keep it under 1024']
+      ['skills/g/SKILL.md:3:1 warning [description-length]: description is 1025 chars, keep it under 1024'],
+      'the warning must count the supplementary letter once'
     );
   });
   it('accepts the exact ASCII boundary', () => {
     const doc = new Markdown('skills/g/SKILL.md', `---\nname: g\ndescription: ${'a'.repeat(1024)}\n---`).document();
-    assert.deepStrictEqual(new DescriptionLength().violations(doc), []);
+    assert.deepStrictEqual(
+      new DescriptionLength().violations(doc), [], 'the exact ASCII boundary must still pass'
+    );
   });
 });

@@ -34,7 +34,7 @@ class ShortSections {
   named(text, line, uri) {
     const words = text
       .replace(/[ \t]+#+[ \t]*$/u, '')
-      .replace(/^#{1,6}[ \t]*/u, '')
+      .replace(/^ {0,3}#{1,6}[ \t]*/u, '')
       .trim()
       .split(/\s+/u)
       .filter((word) => word !== '');

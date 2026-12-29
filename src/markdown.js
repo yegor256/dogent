@@ -78,9 +78,10 @@ class Markdown {
         opened = row;
         return;
       }
-      if (/^#{1,6}\s+/u.test(line)) {
+      const heading = line.match(/^ {0,3}(?<hashes>#{1,6})\s+/u);
+      if (heading) {
         flush();
-        pieces.push(new Header(line, row, line.match(/^#+/u)[0].length));
+        pieces.push(new Header(line, row, heading.groups.hashes.length));
         return;
       }
       if (/^\s*(?:[-*+]|\d+\.)\s+/u.test(line)) {

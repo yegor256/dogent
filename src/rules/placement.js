@@ -23,7 +23,7 @@ const Region = require('../region');
 class Placement {
   constructor() {
     this.id = 'placement';
-    this.keyword = /^#{1,6}\s+.*\b(?:safety|security|mission|critical|constraints?)\b/iu;
+    this.keyword = /^ {0,3}#{1,6}\s+.*\b(?:safety|security|mission|critical|constraints?)\b/iu;
   }
   hint() {
     return 'Move the critical section to the top or bottom of the file, since models attend least to the buried middle of a long context.';
@@ -47,7 +47,7 @@ class Placement {
     if (ratio <= 1 / 3 || ratio >= 2 / 3) {
       return [];
     }
-    const name = text.replace(/^#+\s*/u, '').trim();
+    const name = text.replace(/^ {0,3}#+\s*/u, '').trim();
     return [new Violation(
       this.id,
       'warning',

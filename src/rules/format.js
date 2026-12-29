@@ -44,7 +44,7 @@ class Format {
     )];
   }
   signals(document) {
-    const heading = /^#{1,6}\s+.*\b(?:format|schema|structure|output)\b/iu;
+    const heading = /^ {0,3}#{1,6}\s+.*\b(?:format|schema|structure|output)\b/iu;
     const verb = /\b(?:produces?|outputs?|returns?|generates?|writes?|emits?)\b/iu;
     return document.walk({
       header: (text) => {

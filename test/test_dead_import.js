@@ -268,3 +268,58 @@ describe('DeadImport non-file targets', () => {
     }
   });
 });
+
+describe('DeadImport headings in imported files', () => {
+  it('reports a cycle reached through a heading in an imported file', () => {
+    const dir = temp();
+    try {
+      write(dir, 'guide.md', '# See @CLAUDE.md');
+      const doc = document(dir, '@guide.md');
+      assert.deepStrictEqual(
+        new DeadImport().violations(doc).map((bad) => bad.text()),
+        [`${doc.uri()}:1:1 error [dead-import]: @-import chain is circular via guide.md`]
+      );
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+  it('resolves heading imports relative to the imported file', () => {
+    const dir = temp();
+    try {
+      fs.mkdirSync(path.join(dir, 'nested'));
+      write(dir, 'nested/guide.md', '## See @../CLAUDE.md');
+      const doc = document(dir, 'Load @nested/guide.md.');
+      assert.deepStrictEqual(
+        new DeadImport().violations(doc).map((bad) => bad.text()),
+        [`${doc.uri()}:1:6 error [dead-import]: @-import chain is circular via nested/guide.md`]
+      );
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+  it('detects a chain of headings beyond five levels', () => {
+    const dir = temp();
+    try {
+      [1, 2, 3, 4, 5].forEach((level) => write(dir, `l${level}.md`, `# See @l${level + 1}.md`));
+      write(dir, 'l6.md', 'Done.');
+      const doc = document(dir, '@l1.md');
+      assert.deepStrictEqual(
+        new DeadImport().violations(doc).map((bad) => bad.text()),
+        [`${doc.uri()}:1:1 error [dead-import]: @-import chain nests deeper than 5 levels via l1.md`]
+      );
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+  it('accepts a non-cyclic heading import and ignores inline-code and fenced examples', () => {
+    const dir = temp();
+    try {
+      write(dir, 'guide.md', '# See @other.md and `@CLAUDE.md`\n```markdown\n# See @CLAUDE.md\n```');
+      write(dir, 'other.md', 'Done.');
+      const doc = document(dir, '@guide.md');
+      assert.deepStrictEqual(new DeadImport().violations(doc), []);
+    } finally {
+      fs.rmSync(dir, {recursive: true, force: true});
+    }
+  });
+});

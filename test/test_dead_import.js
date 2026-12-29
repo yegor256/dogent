@@ -297,6 +297,9 @@ describe('DeadImport headings in imported files', () => {
       fs.rmSync(dir, {recursive: true, force: true});
     }
   });
+});
+
+describe('DeadImport heading chain depth and controls', () => {
   it('detects a chain of headings beyond five levels', () => {
     const dir = temp();
     try {

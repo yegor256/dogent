@@ -78,7 +78,7 @@ class Markdown {
         opened = row;
         return;
       }
-      const heading = line.match(/^ {0,3}(?<hashes>#{1,6})\s+/u);
+      const heading = line.match(/^ {0,3}(?<hashes>#{1,6})(?=[ \t]|$)/u);
       if (heading) {
         flush();
         pieces.push(new Header(line, row, heading.groups.hashes.length));

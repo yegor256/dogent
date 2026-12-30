@@ -56,6 +56,30 @@ describe('Indented headings', () => {
   });
 });
 
+describe('ATX heading delimiters', () => {
+  it('does not report a duplicate for a nonbreaking space after the hashes', () => {
+    assert.deepStrictEqual(
+      new DuplicateSection().violations(doc('## Rules\nRun tests.\n\n  ##\u00a0Rules\nCheck logs.')).map((bad) => bad.text()),
+      [],
+      'the nonbreaking space made a prose line look like a duplicate heading'
+    );
+  });
+  it('recognizes an indented empty ATX heading at its original depth', () => {
+    assert.deepStrictEqual(
+      headers(doc('  ##')),
+      [{text: '  ##', row: 1, depth: 2}],
+      'an empty heading was missed or lost its source text'
+    );
+  });
+  it('recognizes a tab after the hashes but not seven opening hashes', () => {
+    assert.deepStrictEqual(
+      headers(doc(' ##\tTabbed\n   ####### Invalid')),
+      [{text: ' ##\tTabbed', row: 1, depth: 2}],
+      'the ATX delimiter or depth was misclassified'
+    );
+  });
+});
+
 describe('Indented heading rules', () => {
   it('recognizes an indented example section', () => {
     assert.deepStrictEqual(
@@ -79,16 +103,17 @@ describe('Indented heading rules', () => {
       'the buried Safety section was missed or described incorrectly'
     );
   });
-  it('keeps indentation in the raw width and decorative glyph column', () => {
-    const line = '  ## 🔧';
-    const document = doc(line);
+  it('keeps indentation when computing the raw width', () => {
     assert.deepStrictEqual(
-      new LineLength(5).violations(document).map((bad) => bad.spot.column()),
+      new LineLength(5).violations(doc('  ## 🔧')).map((bad) => bad.spot.column()),
       [6],
       'the heading lost its indentation when computing line width'
     );
+  });
+  it('keeps indentation when locating a decorative glyph', () => {
+    const line = '  ## 🔧';
     assert.deepStrictEqual(
-      new Emoji().violations(document).map((bad) => bad.spot.column()),
+      new Emoji().violations(doc(line)).map((bad) => bad.spot.column()),
       [line.indexOf('🔧') + 1],
       'the decorative glyph was reported at the wrong column'
     );

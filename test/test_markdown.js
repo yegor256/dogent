@@ -72,6 +72,39 @@ describe('Markdown long fences', () => {
   });
 });
 
+describe('Markdown inline code spans', () => {
+  it('does not open a fence when backticks follow the opener', () => {
+    const pieces = new Markdown(
+      'x.md', '```mode`fast```\n\nPlease record the result.'
+    ).document().walk({
+      header: () => [], prose: () => ['prose'], snippet: () => ['snippet'], bullets: () => []
+    });
+    assert.deepStrictEqual(
+      pieces, ['prose', 'prose'], 'a backtick opener with backticks after it must not open a fence'
+    );
+  });
+  it('keeps prose after an inline code span lintable', () => {
+    const texts = new Markdown(
+      'x.md', '```mode`fast```\n\nPlease record the result.'
+    ).document().walk({
+      header: () => [], prose: (text) => [text], snippet: () => [], bullets: () => []
+    });
+    assert.ok(
+      texts.includes('Please record the result.'), 'prose after an inline code span must not hide inside a snippet'
+    );
+  });
+  it('still opens a fence that carries no backticks after the opener', () => {
+    const pieces = new Markdown(
+      'x.md', '```bash\nls -la\n```'
+    ).document().walk({
+      header: () => [], prose: () => [], snippet: () => ['snippet'], bullets: () => []
+    });
+    assert.deepStrictEqual(
+      pieces, ['snippet'], 'a plain fence opener must still open a snippet'
+    );
+  });
+});
+
 describe('Markdown bullet continuations', () => {
   it('keeps the list open across a wrapped continuation line', () => {
     const pieces = new Markdown(

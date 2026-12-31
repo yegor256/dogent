@@ -71,7 +71,7 @@ class Markdown {
         }
         return;
       }
-      if (mark) {
+      if (mark && (mark.groups.fence[0] === '~' || !line.slice(mark[0].length).includes('`'))) {
         flush();
         ({fence} = mark.groups);
         block = [line];

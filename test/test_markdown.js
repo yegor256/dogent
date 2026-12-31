@@ -114,3 +114,19 @@ describe('Markdown line endings', () => {
     assert.ok(texts.every((text) => !text.includes('\r')), 'CRLF must not leave a carriage return');
   });
 });
+
+describe('Markdown numbered list delimiters', () => {
+  it('folds a parenthesized numbered item into one prose piece', () => {
+    const pieces = new Markdown(
+      'x.md', '## Archive\n\n1) Copy report\n   into archive.\n2) Verify copy.'
+    ).document().walk({
+      header: () => [],
+      prose: (text, row) => [[text, row]],
+      snippet: () => [],
+      bullets: (row) => [['list', row]]
+    });
+    assert.deepStrictEqual(pieces, [
+      ['list', 3], ['1) Copy report into archive.', 3], ['2) Verify copy.', 5]
+    ], 'parenthesized numbered items must preserve list and source rows');
+  });
+});

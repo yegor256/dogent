@@ -44,7 +44,7 @@ class Referential {
     });
   }
   scan(text, line, uri) {
-    const regex = /^(?<marker>\s*(?:[-*+]|\d+\.)\s+)?(?<pro>it|this|that|they|them|these|those)\b\s+(?<next>[\w']+)/iu;
+    const regex = /^(?<marker>\s*(?:[-*+]|\d+[.)])\s+)?(?<pro>it|this|that|they|them|these|those)\b\s+(?<next>[\w']+)/iu;
     const hit = regex.exec(mask(text));
     if (hit === null) {
       return [];

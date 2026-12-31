@@ -67,7 +67,7 @@ class Redundant {
   }
   judge(text, line, uri) {
     const clean = text
-      .replace(/^\s*(?:[-*+]|\d+\.)\s+/u, '')
+      .replace(/^\s*(?:[-*+]|\d+[.)])\s+/u, '')
       .replace(/[.!?]+\s*$/u, '')
       .trim()
       .toLowerCase();

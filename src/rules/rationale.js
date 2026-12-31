@@ -36,7 +36,7 @@ class Rationale {
     });
   }
   scan(text, line, uri) {
-    const clean = mask(text).replace(/^\s*(?:[-*+]|\d+\.)\s+/u, '');
+    const clean = mask(text).replace(/^\s*(?:[-*+]|\d+[.)])\s+/u, '');
     const regex = /^(?:because|the reason|this keeps|this ensures|this helps|so that|in order to)\b/iu;
     if (!regex.test(clean)) {
       return [];

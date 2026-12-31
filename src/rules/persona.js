@@ -37,7 +37,7 @@ class Persona {
     });
   }
   scan(text, line, uri) {
-    const regex = /^(?<marker>\s*(?:[-*+]|\d+\.)\s+)?(?:you are an? |act as |imagine you are |pretend to be |as an? \w+,)/iu;
+    const regex = /^(?<marker>\s*(?:[-*+]|\d+[.)])\s+)?(?:you are an? |act as |imagine you are |pretend to be |as an? \w+,)/iu;
     const hit = regex.exec(mask(text));
     if (hit === null) {
       return [];

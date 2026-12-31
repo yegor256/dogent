@@ -38,15 +38,16 @@ const isFile = (target) => {
 
 const targets = (file) => {
   const base = path.dirname(file);
+  const scan = (line) => imports(line).map((item) => path.resolve(base, item.file));
   try {
     return new Markdown(file, fs.readFileSync(file, 'utf8'))
       .document()
       .walk({
-        header: () => [],
+        header: scan,
         snippet: () => [],
         bullets: () => [],
         frontmatter: () => [],
-        prose: (line) => imports(line).map((item) => path.resolve(base, item.file))
+        prose: scan
       })
       .filter((target) => isFile(target));
   } catch {

@@ -48,8 +48,9 @@ class DescriptionLength {
     if (value.trim() === '') {
       return [this.flag('description is empty, write a concise capability statement', pair.row, uri)];
     }
-    if (value.length > this.ceiling) {
-      return [this.flag(`description is ${value.length} chars, keep it under ${this.ceiling}`, pair.row, uri)];
+    const {length} = [...value];
+    if (length > this.ceiling) {
+      return [this.flag(`description is ${length} chars, keep it under ${this.ceiling}`, pair.row, uri)];
     }
     return [];
   }

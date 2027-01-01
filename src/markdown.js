@@ -47,7 +47,7 @@ class Markdown {
     let skip = 0;
     if (lines[0].trim() === '---') {
       const rest = lines.slice(1);
-      const close = rest.findIndex((line) => line.trim() === '---');
+      const close = rest.findIndex((line) => line.trimEnd() === '---');
       if (close !== -1) {
         const front = rest.slice(0, close).join('\n');
         skip = close + 2;

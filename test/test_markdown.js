@@ -59,6 +59,28 @@ describe('Markdown', () => {
   });
 });
 
+describe('Markdown frontmatter', () => {
+  it('does not close frontmatter at an indented delimiter', () => {
+    const text = '---\nname: example\ndescription: |\n  ---\n  Use when a deployment needs review.\n---\n# Doors';
+    const pairs = new Markdown('SKILL.md', text).document().walk({
+      header: () => [], prose: () => [], snippet: () => [], bullets: () => [], frontmatter: (keys) => [keys]
+    });
+    const description = pairs[0].find((pair) => pair.key === 'description');
+    assert.strictEqual(
+      description.value, '--- Use when a deployment needs review.', 'an indented line inside a block scalar must not close the frontmatter'
+    );
+  });
+  it('closes frontmatter at a delimiter with trailing spaces', () => {
+    const text = '---\nname: example\ndescription: Use when reviewing\n--- \n# Doors';
+    const pieces = new Markdown('SKILL.md', text).document().walk({
+      header: () => ['header'], prose: () => [], snippet: () => [], bullets: () => [], frontmatter: () => []
+    });
+    assert.deepStrictEqual(
+      pieces, ['header'], 'a column-zero delimiter with trailing spaces must still close the frontmatter'
+    );
+  });
+});
+
 describe('Markdown long fences', () => {
   it('keeps one snippet open across shorter inner fences', () => {
     const pieces = new Markdown(

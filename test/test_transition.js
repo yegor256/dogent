@@ -24,6 +24,12 @@ describe('Transition', () => {
       'a leading multi-word connector must be flagged'
     );
   });
+  it('ignores a connector after a parenthesized number without whitespace', () => {
+    const doc = new Markdown('x.md', '# H\n1)However, run tests.').document();
+    assert.strictEqual(
+      new Transition().violations(doc).length, 0, 'a number without trailing whitespace is not a list marker'
+    );
+  });
   it('accepts a plain command', () => {
     const doc = new Markdown('x.md', '# H\nRun the tests.').document();
     assert.strictEqual(

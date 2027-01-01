@@ -311,6 +311,7 @@ describe('dogent numbered list delimiters', () => {
       '**Setup:**',
       'It must run before tests.',
       'Furthermore, run tests.',
+      'Handle errors.',
       'Be helpful and accurate.',
       'Keep lines under 80.',
       'Parse file. Emit fragments.'

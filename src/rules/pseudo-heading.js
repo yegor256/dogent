@@ -36,7 +36,7 @@ class PseudoHeading {
     });
   }
   scan(text, line, uri) {
-    const body = text.trim().replace(/^(?:[-*+]|\d+\.)\s+/u, '');
+    const body = text.trim().replace(/^(?:[-*+]|\d+[.)])\s+/u, '');
     if (!/^(?<fence>\*\*|__)(?!\s)(?:.+?)(?<!\s)\k<fence>:?$/u.test(body)) {
       return [];
     }

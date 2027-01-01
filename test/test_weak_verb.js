@@ -26,6 +26,12 @@ describe('WeakVerb', () => {
       'a leading "manage" must be flagged'
     );
   });
+  it('ignores a weak verb after a parenthesized number without whitespace', () => {
+    const doc = new Markdown('x.md', '# H\n1)Handle errors.').document();
+    assert.strictEqual(
+      new WeakVerb().violations(doc).length, 0, 'a number without trailing whitespace is not a list marker'
+    );
+  });
   it('accepts a precise leading verb', () => {
     const doc = new Markdown('x.md', '# H\nRun the validation.').document();
     assert.strictEqual(

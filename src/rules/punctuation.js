@@ -33,7 +33,7 @@ class Punctuation {
     });
   }
   judge(text, line, uri) {
-    const [lead] = text.match(/^\s*(?:[-*+]|\d+\.)\s+/u) || text.match(/^\s*/u);
+    const [lead] = text.match(/^\s*(?:[-*+]|\d+[.)])\s+/u) || text.match(/^\s*/u);
     const sentence = text.slice(lead.length).replace(/\s+$/u, '');
     const letter = sentence.match(/[A-Za-z]/u);
     return [].concat(

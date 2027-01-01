@@ -37,7 +37,7 @@ class Transition {
   }
   scan(text, line, uri) {
     const masked = mask(text);
-    const [lead] = masked.match(/^\s*(?:[-*+]|\d+\.)?\s*/u);
+    const [lead] = masked.match(/^\s*(?:[-*+]|\d+\.|\d+\)(?=\s))?\s*/u);
     const rest = masked.slice(lead.length);
     const regex = /^(?:furthermore|moreover|additionally|in summary|in conclusion|in other words|as you can see|of course|basically|essentially|that said|however)\b/iu;
     const hit = regex.exec(rest);

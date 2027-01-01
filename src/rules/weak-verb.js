@@ -40,7 +40,7 @@ class WeakVerb {
   scan(text, line, uri) {
     const masked = mask(text);
     const regex = new RegExp(
-      '^(?<lead>\\s*(?:[-*+]|\\d+\\.)?\\s*)' +
+      '^(?<lead>\\s*(?:[-*+]|\\d+\\.|\\d+\\)(?=\\s))?\\s*)' +
       '(?<verb>handle|manage|process|support|ensure|maintain|' +
       'deal with|take care of|work on)\\b',
       'iu'

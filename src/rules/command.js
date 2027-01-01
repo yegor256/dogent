@@ -44,7 +44,7 @@ class Command {
     )];
   }
   describes(text) {
-    const clean = text.replace(/^\s*(?:[-*+]|\d+\.)\s+/u, '').trim();
+    const clean = text.replace(/^\s*(?:[-*+]|\d+[.)])\s+/u, '').trim();
     if (clean === '') {
       return false;
     }

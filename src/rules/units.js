@@ -87,7 +87,7 @@ class Units {
       before === '\'' && /[A-Za-z]/u.test(clean.charAt(hit.index - 2));
   }
   ordinal(clean, hit) {
-    const lead = /^\s*(?<num>\d+)\.\s/u.exec(clean);
+    const lead = /^\s*(?<num>\d+)[.)]\s/u.exec(clean);
     return lead !== null && lead.index + lead[0].indexOf(lead.groups.num) === hit.index;
   }
   range(after) {

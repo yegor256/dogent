@@ -36,7 +36,7 @@ class Positive {
     });
   }
   scan(text, line, uri) {
-    const regex = /^(?<marker>\s*(?:[-*+]|\d+\.)\s+)?(?:do not|don't|never|avoid|refrain from|must not|no longer)\b/iu;
+    const regex = /^(?<marker>\s*(?:[-*+]|\d+[.)])\s+)?(?:do not|don't|never|avoid|refrain from|must not|no longer)\b/iu;
     const hit = regex.exec(mask(text));
     if (hit === null) {
       return [];

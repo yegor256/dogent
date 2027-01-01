@@ -83,7 +83,7 @@ class Markdown {
         pieces.push(new Header(line, row, line.match(/^#+/u)[0].length));
         return;
       }
-      if (/^\s*(?:[-*+]|\d+\.)\s+/u.test(line)) {
+      if (/^\s*(?:[-*+]|\d+[.)])\s+/u.test(line)) {
         if (items.length === 0) {
           started = row;
         }

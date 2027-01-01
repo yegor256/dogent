@@ -298,3 +298,43 @@ describe('dogent version', () => {
     );
   });
 });
+
+describe('dogent numbered list delimiters', () => {
+  it('reports equivalent findings for dotted and parenthesized numbered items', () => {
+    const lines = [
+      'Copy report\n    into archive.',
+      'Verify copy.',
+      'You should shut gate.',
+      'You are a senior software engineer.',
+      'Never edit lockfile.',
+      'Because clarity matters, keep it short.',
+      '**Setup:**',
+      'It must run before tests.',
+      'Furthermore, run tests.',
+      'Handle errors.',
+      'Be helpful and accurate.',
+      'Keep lines under 80.',
+      'Parse file. Emit fragments.'
+    ];
+    const content = (marker) => [
+      '## Archive', '', ...lines.map((line, index) => `${index + 1}${marker} ${line}`)
+    ].join('\n');
+    const file = manifesto(content('.'));
+    const check = (marker) => {
+      fs.writeFileSync(file, content(marker));
+      return run(['--offline', file], {OPENAI_API_KEY: ''});
+    };
+    try {
+      const dotted = check('.');
+      const parenthesized = check(')');
+      assert.strictEqual(dotted.status, 1, 'control must contain actual findings');
+      assert.deepStrictEqual(
+        {status: parenthesized.status, stdout: parenthesized.stdout},
+        {status: dotted.status, stdout: dotted.stdout},
+        'both list delimiters must produce the same status, rules, and positions'
+      );
+    } finally {
+      fs.rmSync(path.dirname(file), {recursive: true, force: true});
+    }
+  });
+});

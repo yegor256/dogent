@@ -51,7 +51,7 @@ class Atomic {
     return /[.!?]\s+\S/u.test(masked) || /;/u.test(masked);
   }
   mask(text) {
-    const clean = text.replace(/^\s*(?:[-*+]|\d+\.)\s+/u, '').trimEnd();
+    const clean = text.replace(/^\s*(?:[-*+]|\d+[.)])\s+/u, '').trimEnd();
     return clean.replace(/\b(?:e\.g|i\.e|etc)\./giu, (match) => match.replace(/\./gu, ' '));
   }
 }

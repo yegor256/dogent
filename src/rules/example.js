@@ -50,7 +50,7 @@ class Example {
     });
   }
   heading(text) {
-    if (/^#{1,6}\s+examples?\b/iu.test(text)) {
+    if (/^ {0,3}#{1,6}\s+examples?\b/iu.test(text)) {
       return [this.id];
     }
     return [];

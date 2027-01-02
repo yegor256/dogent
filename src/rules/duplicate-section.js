@@ -10,7 +10,7 @@ const Region = require('../region');
 
 const bare = (text) => text
   .replace(/[ \t]+#+[ \t]*$/u, '')
-  .replace(/^#{1,6}[ \t]*/u, '')
+  .replace(/^ {0,3}#{1,6}[ \t]*/u, '')
   .trim();
 
 const normalize = (text) => bare(text).toLowerCase().replace(/\s+/gu, ' ');

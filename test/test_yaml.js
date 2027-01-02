@@ -85,3 +85,69 @@ describe('Yaml quoted values', () => {
     );
   });
 });
+
+describe('Yaml trailing comments', () => {
+  it('strips a trailing comment from a plain value', () => {
+    const pairs = new Yaml('name: shut-gate # invocation name', 2).pairs();
+    assert.deepStrictEqual(
+      pairs[0],
+      {key: 'name', value: 'shut-gate', row: 2},
+      'a comment after the value must not become part of it'
+    );
+  });
+  it('strips a trailing comment after a quoted value', () => {
+    const pairs = new Yaml('name: "shut-gate" # note', 2).pairs();
+    assert.deepStrictEqual(
+      pairs[0],
+      {key: 'name', value: 'shut-gate', row: 2},
+      'a comment after a quoted value must be stripped before decoding'
+    );
+  });
+  it('unwinds a single-quoted value that carries doubled quotes and a comment', () => {
+    const pairs = new Yaml("name: 'it''s here' # note", 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, "it's here", 'a comment must be stripped after the closing quote'
+    );
+  });
+  it('keeps a hash inside a quoted value', () => {
+    const pairs = new Yaml('name: "shut-gate # cool"', 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, 'shut-gate # cool', 'a hash inside quotes must stay part of the value'
+    );
+  });
+  it('keeps an unseparated hash in a plain value', () => {
+    const pairs = new Yaml('name: shut-gate#tag', 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, 'shut-gate#tag', 'a hash without a space before it must stay in the value'
+    );
+  });
+  it('keeps a hash that a plain URL carries', () => {
+    const pairs = new Yaml('description: see https://ex.com/#anchor today', 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, 'see https://ex.com/#anchor today', 'a URL hash must not be read as a comment'
+    );
+  });
+  it('folds a block scalar whose indicator carries a comment', () => {
+    const pairs = new Yaml('description: | # note\n  Shut the gate', 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, 'Shut the gate', 'a comment after a block indicator must not hide the block'
+    );
+  });
+});
+
+describe('Yaml comment-only values', () => {
+  it('yields no value when the value is only a comment', () => {
+    const pairs = new Yaml('description: # note', 2).pairs();
+    const bare = new Yaml('description:', 2).pairs()[0].value;
+    assert.strictEqual(pairs[0].value, '', 'a comment-only value must not carry the comment text');
+    assert.strictEqual(
+      pairs[0].value, bare, 'a comment-only value must read like an empty value'
+    );
+  });
+  it('keeps a hash that opens a quoted value', () => {
+    const pairs = new Yaml('name: "# cool"', 2).pairs();
+    assert.strictEqual(
+      pairs[0].value, '# cool', 'a hash opening a quoted value must stay part of the value'
+    );
+  });
+});
